@@ -114,7 +114,7 @@ INICIO = """<!doctype html>
 
 
 def achar_arte(pasta):
-    for extensao in (".png", ".jpg", ".jpeg", ".webp"):
+    for extensao in (".png", ".jpg", ".jpeg", ".webp", ".gif"):
         arte = pasta / ("arte" + extensao)
         if arte.exists():
             return arte
