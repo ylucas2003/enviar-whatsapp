@@ -21,6 +21,9 @@ Story do Instagram é uma pasta AAAA-MM-DD-nome-story com:
                 e "Na imagem: o que pôr em cima" (figurinha, texto); só "Música" e "Na imagem" são obrigatórias
   arte.png      o story
 
+Story da Doutrina diária (AAAA-MM-DD-doutrina-diaria-leitura-story) mostra também o link da
+figurinha, que leva à página ler/DD-MM/ daquele dia.
+
 A página do story tem o botão "Compartilhar no Instagram", que abre o menu de compartilhar
 do celular com o story, e mostra as sugestões para quem for postar.
 
@@ -104,11 +107,8 @@ PAGINA_STORY = """<!doctype html>
   <img class="arte" src="{arte}" alt="Story de divulgação: {titulo}">
   <button id="compartilhar" class="enviar instagram" type="button" data-arte="{arte}" data-nome="{nome}">Compartilhar no Instagram</button>
   <p id="aviso" class="aviso" role="status"></p>
-  <h2>Sugestões para o story</h2>
-  <dl class="sugestoes">
-{sugestoes}  </dl>
-  <div class="extras">
-{copiar_musica}    <a href="{arte}" download="{nome}">Baixar story</a>
+{bloco_link}{bloco_sugestoes}  <div class="extras">
+{copiar_link}{copiar_musica}    <a href="{arte}" download="{nome}">Baixar story</a>
   </div>
 </main>
 <script src="../compartilhar.js"></script>
@@ -179,6 +179,18 @@ def gerar_story(pasta, titulo, quando, arquivo):
         if musica
         else ""
     )
+    bloco_sugestoes = (
+        f'  <h2>Sugestões para o story</h2>\n  <dl class="sugestoes">\n{itens}  </dl>\n' if itens else ""
+    )
+    bloco_link = copiar_link = ""
+    leitura = RAIZ / pasta.name.removesuffix("-story")
+    if (leitura / "texto.pdf").exists():
+        link = html.escape(f"{ENDERECO}/ler/{pasta.name[8:10]}-{pasta.name[5:7]}/")
+        bloco_link = (
+            '  <h2>Link para a figurinha</h2>\n  <dl class="sugestoes">\n'
+            f"    <dt>Figurinhas &gt; Link</dt>\n    <dd>{link}</dd>\n  </dl>\n"
+        )
+        copiar_link = f'    <button id="copiar-link" type="button" data-link="{link}">Copiar link</button>\n'
     (pasta / "index.html").write_text(
         PAGINA_STORY.format(
             titulo=html.escape(titulo),
@@ -187,7 +199,9 @@ def gerar_story(pasta, titulo, quando, arquivo):
             pasta=pasta.name,
             arte=arte.name,
             nome=nome,
-            sugestoes=itens,
+            bloco_link=bloco_link,
+            copiar_link=copiar_link,
+            bloco_sugestoes=bloco_sugestoes,
             copiar_musica=copiar_musica,
         ),
         encoding="utf-8",

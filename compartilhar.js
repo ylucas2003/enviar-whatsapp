@@ -51,7 +51,9 @@
     if (dados && navigator.canShare && navigator.canShare(dados)) {
       navigator.share(dados).then(
         function () {
-          avisar('Pronto! No Instagram, escolha Story e use as sugestões abaixo.');
+          avisar(document.getElementById('copiar-link')
+            ? 'Pronto! No story, ponha a figurinha Link com o endereço abaixo.'
+            : 'Pronto! No Instagram, escolha Story e use as sugestões abaixo.');
         },
         function (erro) {
           if (erro && erro.name === 'AbortError') return;
@@ -64,6 +66,24 @@
       avisar('Este navegador não abre o menu de compartilhar. O story foi baixado: abra o Instagram e poste pela galeria.');
     }
   });
+
+  var copiarLink = document.getElementById('copiar-link');
+  if (copiarLink) {
+    copiarLink.addEventListener('click', function () {
+      var link = copiarLink.dataset.link;
+      var copia = navigator.clipboard && navigator.clipboard.writeText
+        ? navigator.clipboard.writeText(link)
+        : Promise.reject(new Error('sem clipboard'));
+      copia.then(
+        function () {
+          avisar('Link copiado. No story, toque em Figurinhas, escolha Link e cole.');
+        },
+        function () {
+          avisar('Não deu para copiar. O link é: ' + link);
+        }
+      );
+    });
+  }
 
   var copiarMusica = document.getElementById('copiar-musica');
   if (copiarMusica) {
