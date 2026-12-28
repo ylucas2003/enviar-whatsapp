@@ -1,12 +1,17 @@
 // Botão "Enviar no WhatsApp": manda a arte com a mensagem de legenda.
 // No celular abre o menu de compartilhar; no computador baixa a arte e abre o WhatsApp Web com a mensagem.
 // Página sem arte: o botão só abre o WhatsApp com a mensagem.
+// Página com data-tipo="pdf" (Doutrina diária): o arquivo enviado é o PDF, e não a arte.
 (function () {
   var botao = document.getElementById('enviar');
   var aviso = document.getElementById('aviso');
   var mensagem = document.getElementById('mensagem').textContent;
   var caminhoArte = botao.dataset.arte;
   var nomeArte = botao.dataset.nome;
+  var ehPdf = botao.dataset.tipo === 'pdf';
+  var item = ehPdf ? 'O PDF' : 'A arte';
+  var baixado = ehPdf ? ' foi baixado' : ' foi baixada';
+  var anexe = ehPdf ? 'anexe o PDF.' : 'anexe a arte.';
   var celular = window.matchMedia('(pointer: coarse)').matches;
   var arquivo = null;
   var arteFalhou = false;
@@ -20,7 +25,7 @@
         return resposta.blob();
       })
       .then(function (blob) {
-        arquivo = new File([blob], nomeArte, { type: blob.type || 'image/png' });
+        arquivo = new File([blob], nomeArte, { type: ehPdf ? 'application/pdf' : (blob.type || 'image/png') });
       })
       .catch(function () {
         arteFalhou = true;
@@ -54,8 +59,8 @@
     baixarArte();
     window.open('https://wa.me/?text=' + encodeURIComponent(mensagem), '_blank');
     avisar(mensagem
-      ? 'A arte foi baixada e o WhatsApp abriu com a mensagem. Escolha o contato e anexe a arte.'
-      : 'A arte foi baixada e o WhatsApp abriu. Escolha o contato e anexe a arte.');
+      ? item + baixado + ' e o WhatsApp abriu com a mensagem. Escolha o contato e ' + anexe
+      : item + baixado + ' e o WhatsApp abriu. Escolha o contato e ' + anexe);
   }
 
   botao.addEventListener('click', function () {
@@ -78,7 +83,7 @@
       return;
     }
     if (!arquivo && !arteFalhou) {
-      avisar('A arte ainda está carregando. Espere um instante e toque de novo.');
+      avisar(item + ' ainda está carregando. Espere um instante e toque de novo.');
       return;
     }
 
@@ -87,7 +92,7 @@
       navigator.share(dados).then(
         function () {
           avisar(mensagem
-            ? 'Pronto! Se a mensagem não foi junto com a arte, ela já está copiada: é só colar na legenda.'
+            ? 'Pronto! Se a mensagem não foi junto com ' + (ehPdf ? 'o PDF' : 'a arte') + ', ela já está copiada: é só colar na legenda.'
             : 'Pronto!');
         },
         function (erro) {

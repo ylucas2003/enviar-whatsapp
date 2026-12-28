@@ -5,6 +5,8 @@ Cada programação é uma pasta AAAA-MM-DD-nome com:
   titulo.txt    linha 1: nome da programação; linha 2: dia e horário
   mensagem.txt  a mensagem do WhatsApp, igual ao bloco de código do Notion
   arte.png      a arte de post ou feed (pode ser .jpg); no Resumo semanal, o story
+  texto.pdf     opcional, na Doutrina diária: o botão manda o PDF, e a arte (a capa) só aparece na página
+  nome-pdf.txt  opcional: o nome com que o PDF chega no WhatsApp
 
 Sem arte, a página fica só com a mensagem e o botão abre o WhatsApp com o texto.
 Sem mensagem.txt (só a arte), a página manda só a arte: toda imagem da Divulgação WhatsApp
@@ -44,7 +46,7 @@ PAGINA = """<!doctype html>
   <p class="igreja">IEADTC Vila Velha III</p>
   <h1>{titulo}</h1>
   <p class="quando">{quando}</p>
-{imagem}  <button id="enviar" class="enviar" type="button" data-arte="{arte}" data-nome="{nome}">Enviar no WhatsApp</button>
+{imagem}  <button id="enviar" class="enviar" type="button" data-arte="{arte}" data-nome="{nome}"{tipo}>Enviar no WhatsApp</button>
   <p id="aviso" class="aviso" role="status"></p>
 {bloco_mensagem}  <div class="extras">
 {copiar}{baixar}  </div>
@@ -187,14 +189,22 @@ def gerar():
         else:
             nome = og_imagem = imagem = baixar = ""
             titulo_mensagem = "Mensagem"
+        envio, tipo = arte.name if arte else "", ""
+        pdf = pasta / "texto.pdf"
+        if pdf.exists():
+            arquivo_nome = pasta / "nome-pdf.txt"
+            nome = arquivo_nome.read_text(encoding="utf-8").strip() if arquivo_nome.exists() else pasta.name + ".pdf"
+            envio, tipo = pdf.name, ' data-tipo="pdf"'
+            baixar = f'    <a href="{pdf.name}" download="{html.escape(nome)}">Baixar PDF</a>\n'
         (pasta / "index.html").write_text(
             PAGINA.format(
                 titulo=html.escape(titulo),
                 quando=html.escape(quando),
                 og_imagem=og_imagem,
                 imagem=imagem,
-                arte=arte.name if arte else "",
-                nome=nome,
+                arte=envio,
+                nome=html.escape(nome),
+                tipo=tipo,
                 bloco_mensagem=(
                     f'  <h2>{titulo_mensagem}</h2>\n  <pre id="mensagem" class="mensagem">{html.escape(mensagem)}</pre>\n'
                     if mensagem
