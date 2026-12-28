@@ -8,6 +8,9 @@ Cada programação é uma pasta AAAA-MM-DD-nome com:
   texto.pdf     opcional, na Doutrina diária: o botão manda o PDF, e a arte (a capa) só aparece na página
   nome-pdf.txt  opcional: o nome com que o PDF chega no WhatsApp
 
+Toda pasta com texto.pdf ganha também a página de leitura para o público, em ler/DD-MM/: a capa e
+o botão que abre o PDF, sem a mensagem nem o botão da equipe. É o link da figurinha do story.
+
 Sem arte, a página fica só com a mensagem e o botão abre o WhatsApp com o texto.
 Sem mensagem.txt (só a arte), a página manda só a arte: toda imagem da Divulgação WhatsApp
 tem o seu botão, mesmo antes de a mensagem chegar.
@@ -52,6 +55,32 @@ PAGINA = """<!doctype html>
 {copiar}{baixar}  </div>
 </main>
 <script src="../enviar.js"></script>
+</body>
+</html>
+"""
+
+PAGINA_LER = """<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{titulo} · IEADTC Vila Velha III</title>
+<meta property="og:title" content="{titulo}">
+<meta property="og:description" content="{quando}">
+<meta property="og:image" content="{endereco}/{pasta}/{arte}">
+<link rel="stylesheet" href="../../estilo.css">
+</head>
+<body>
+<main>
+  <p class="igreja">IEADTC Vila Velha III</p>
+  <h1>{titulo}</h1>
+  <p class="quando">{quando}</p>
+  <a class="enviar ler" href="../../{pasta}/texto.pdf">Abrir o PDF</a>
+  <img class="arte" src="../../{pasta}/{arte}" alt="Capa: {titulo}">
+  <div class="extras">
+    <a href="../../{pasta}/texto.pdf" download="{nome}">Baixar no celular</a>
+  </div>
+</main>
 </body>
 </html>
 """
@@ -165,6 +194,22 @@ def gerar_story(pasta, titulo, quando, arquivo):
     )
 
 
+def gerar_ler(pasta, titulo, quando, arte, nome):
+    destino = RAIZ / "ler" / f"{pasta.name[8:10]}-{pasta.name[5:7]}"
+    destino.mkdir(parents=True, exist_ok=True)
+    (destino / "index.html").write_text(
+        PAGINA_LER.format(
+            titulo=html.escape(titulo),
+            quando=html.escape(quando),
+            endereco=ENDERECO,
+            pasta=pasta.name,
+            arte=arte,
+            nome=html.escape(nome),
+        ),
+        encoding="utf-8",
+    )
+
+
 def gerar():
     programacoes = []
     for pasta in sorted(p for p in RAIZ.iterdir() if p.is_dir() and PASTA.match(p.name)):
@@ -196,6 +241,8 @@ def gerar():
             nome = arquivo_nome.read_text(encoding="utf-8").strip() if arquivo_nome.exists() else pasta.name + ".pdf"
             envio, tipo = pdf.name, ' data-tipo="pdf"'
             baixar = f'    <a href="{pdf.name}" download="{html.escape(nome)}">Baixar PDF</a>\n'
+            if arte:
+                gerar_ler(pasta, titulo, quando, arte.name, nome)
         (pasta / "index.html").write_text(
             PAGINA.format(
                 titulo=html.escape(titulo),

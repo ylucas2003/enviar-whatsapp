@@ -186,3 +186,9 @@ h2 {
 }
 
 .sugestoes dd:last-child { margin-bottom: 0; }
+
+.ler {
+  margin: 0 0 16px;
+  text-align: center;
+  text-decoration: none;
+}
